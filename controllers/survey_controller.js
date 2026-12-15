@@ -1,5 +1,5 @@
 const asyncHandler = require('express-async-handler');
-const { ApolloError } = require('apollo-server')
+const { ApolloError } = require('../utils/apolloError')
 
 const Survey = require('../models/survey_model');
 const User = require('../models/user_model');

@@ -1,6 +1,6 @@
 const Barangay = require('../models/barangay_model');
 const asyncHandler = require('express-async-handler');
-const { ApolloError } = require('apollo-server')
+const { ApolloError } = require('../utils/apolloError')
 const Authorized = require('../models/authorized_model')
 
 // @desc    Setup barangay Information
@@ -80,7 +80,7 @@ const deleteBarangay = asyncHandler(async (args) => {
     const barangay = await Barangay.findById(args.barangay_id);
 
     if (barangay) {
-        await barangay.remove();
+        await barangay.deleteOne();
         return { message: 'Barangay removed' }
     } else {
         throw new ApolloError('Barangay not found');

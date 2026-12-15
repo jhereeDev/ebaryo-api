@@ -1,5 +1,5 @@
 const asyncHandler = require('express-async-handler');
-const { ApolloError } = require('apollo-server')
+const { ApolloError } = require('../utils/apolloError')
 
 const userNotification = require('../models/user_notification_model');
 

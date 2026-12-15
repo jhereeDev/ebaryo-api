@@ -1,5 +1,5 @@
 const asyncHandler = require('express-async-handler')
-const { ApolloError } = require('apollo-server')
+const { ApolloError } = require('../utils/apolloError')
 const leadingzero = require('leadingzero')
 
 const generateToken = require('../utils/generateToken')
@@ -212,7 +212,7 @@ const updateResident = asyncHandler(async (args) => {
 const deleteResident = asyncHandler(async (args) => {
     const resident = await Resident.findById(args.id);
     if (resident) {
-        await resident.remove();
+        await resident.deleteOne();
         const message = 'Resident removed'
         return { message }
     } else {

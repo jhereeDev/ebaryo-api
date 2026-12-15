@@ -1,17 +1,21 @@
 const dotenv = require('dotenv')
 const dbConnect = require('./config/db_connect')
 const express = require('express');
+const cors = require('cors');
 const path = require('path')
 const { createServer } = require('http');
 const { makeExecutableSchema } = require('@graphql-tools/schema');
 const { loadFilesSync } = require('@graphql-tools/load-files')
 const { SubscriptionServer } = require('subscriptions-transport-ws');
 const { execute, subscribe } = require('graphql');
-const { ApolloServer } = require('apollo-server-express');
-const { graphqlUploadExpress } = require('graphql-upload');
+const { ApolloServer } = require('@apollo/server');
+const { expressMiddleware } = require('@as-integrations/express4');
+const graphqlUploadExpress = require('graphql-upload/graphqlUploadExpress.js');
 const { ApolloServerPluginLandingPageLocalDefault,
     ApolloServerPluginLandingPageProductionDefault
-} = require("apollo-server-core");
+} = require('@apollo/server/plugin/landingPage/default');
+
+const GRAPHQL_PATH = '/graphql';
 
 (async function () {
     dotenv.config();
@@ -28,14 +32,11 @@ const { ApolloServerPluginLandingPageLocalDefault,
 
     const subscriptionServer = SubscriptionServer.create(
         { schema, execute, subscribe },
-        { server: httpServer, path: '/graphql' }
+        { server: httpServer, path: GRAPHQL_PATH }
     );
 
     const server = new ApolloServer({
         schema,
-        cors: {
-            origin: '*',			// <- allow request from all domains
-            credentials: true},
         plugins: [
             // Install a landing page plugin based on NODE_ENV
             process.env.NODE_ENV === 'production'
@@ -57,12 +58,15 @@ const { ApolloServerPluginLandingPageLocalDefault,
     })
 
     await server.start();
+    // apollo-server-express v3 served this health check; @apollo/server does not.
+    app.get('/.well-known/apollo/server-health', (req, res) => res.json({ status: 'pass' }))
     app.use(graphqlUploadExpress())
-    server.applyMiddleware({ app })
+    // Same defaults apollo-server-express v3 applyMiddleware used: cors() and a JSON body parser.
+    app.use(GRAPHQL_PATH, cors(), express.json(), expressMiddleware(server))
 
     dbConnect();
     const PORT = 5000;
     httpServer.listen(process.env.PORT || PORT, () => {
-        console.log(`🚀 Server ready at http://localhost:${process.env.PORT}${server.graphqlPath}`);
+        console.log(`🚀 Server ready at http://localhost:${process.env.PORT}${GRAPHQL_PATH}`);
     })
 })();

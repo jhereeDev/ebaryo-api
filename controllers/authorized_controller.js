@@ -1,5 +1,5 @@
 const asyncHandler = require('express-async-handler')
-const { ApolloError } = require('apollo-server')
+const { ApolloError } = require('../utils/apolloError')
 const jwt = require("jsonwebtoken");
 const crypto = require('crypto');
 
@@ -141,7 +141,7 @@ const deletePersonnel = asyncHandler(async (args) => {
     const personnel = await Authorized.findById(args.id)
 
     if (personnel) {
-        await personnel.remove()
+        await personnel.deleteOne()
         return { message: "Personnel removed" }
     }
     else throw new ApolloError("Personnel not found")

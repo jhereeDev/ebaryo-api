@@ -1,5 +1,5 @@
 const asyncHandler = require('express-async-handler');
-const { ApolloError } = require('apollo-server')
+const { ApolloError } = require('../utils/apolloError')
 const leadingzero = require('leadingzero')
 
 const Article = require('../models/article_model');
@@ -94,7 +94,7 @@ const deleteArticle = asyncHandler(async (args) => {
     const article = await Article.findById(args.article_id);
 
     if (article) {
-        await article.remove();
+        await article.deleteOne();
         return { message: 'Article removed', }
     } else
         throw new ApolloError('Article not found');

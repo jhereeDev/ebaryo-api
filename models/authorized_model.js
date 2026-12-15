@@ -73,10 +73,9 @@ authorizedSchema.methods.comparePassword = async function (enteredPassword) {
     return await bcrypt.compare(enteredPassword, this.password);
 };
 
-authorizedSchema.pre('save', async function (next) {
-    if (!this.isModified('password')) {
-        next();
-    }
+authorizedSchema.pre('save', async function () {
+    // Mongoose 9 no longer passes next() to pre middleware.
+    if (!this.isModified('password')) return;
     const salt = bcrypt.genSaltSync(10);
     this.password = await bcrypt.hashSync(this.password, salt);
 });

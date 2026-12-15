@@ -1,5 +1,5 @@
 const asyncHandler = require('express-async-handler');
-const { ApolloError } = require('apollo-server')
+const { ApolloError } = require('../utils/apolloError')
 const AuthorizedNotification = require('../models/authorized_notification_model')
 
 // @desc    Get barangay

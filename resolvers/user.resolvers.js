@@ -1,5 +1,5 @@
 const userController = require('../controllers/user_controller');
-const { GraphQLUpload } = require('graphql-upload');
+const GraphQLUpload = require('graphql-upload/GraphQLUpload.js');
 const { PubSub } = require('graphql-subscriptions');
 const pubsub = new PubSub();
 module.exports = {

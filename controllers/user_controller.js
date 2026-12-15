@@ -1,5 +1,5 @@
 const asyncHandler = require('express-async-handler')
-const { ApolloError } = require('apollo-server')
+const { ApolloError } = require('../utils/apolloError')
 const jwt = require("jsonwebtoken");
 const crypto = require('crypto');
 const cloudinary = require('cloudinary')
@@ -95,9 +95,9 @@ const deleteUser = asyncHandler(async (id) => {
     const resident = await Resident.findOne({ user: id })
 
     if (user) {
-        await user.remove()
+        await user.deleteOne()
         if (resident)
-            await resident.remove()
+            await resident.deleteOne()
 
         return { message: "User removed" }
     }

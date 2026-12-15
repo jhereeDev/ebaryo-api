@@ -1,5 +1,5 @@
 const asyncHandler = require('express-async-handler');
-const { ApolloError } = require('apollo-server')
+const { ApolloError } = require('../utils/apolloError')
 const leadingzero = require('leadingzero')
 
 const Announcement = require('../models/announcement_model');
@@ -100,7 +100,7 @@ const deleteAnnouncement = asyncHandler(async (args) => {
     const announcement = await Announcement.findById(args.announce_id);
 
     if (announcement) {
-        await announcement.remove();
+        await announcement.deleteOne();
         return { message: 'Announcement removed', }
     } else
         throw new ApolloError('Announcement not found');

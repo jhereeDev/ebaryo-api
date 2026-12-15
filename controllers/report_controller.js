@@ -1,5 +1,5 @@
 const asyncHandler = require('express-async-handler');
-const { ApolloError } = require('apollo-server')
+const { ApolloError } = require('../utils/apolloError')
 const leadingzero = require('leadingzero')
 const moment = require('moment')
 
@@ -78,7 +78,7 @@ const deleteReport = asyncHandler(async (args) => {
     const report = await Report.findById(args.report_id);
 
     if (report) {
-        await report.remove();
+        await report.deleteOne();
         return { message: 'Report removed' }
     } else {
         throw new ApolloError('Report not found');
